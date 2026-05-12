@@ -24,7 +24,12 @@ Four phases deliver the complete browser-side Taobao auto-purchase sniping tool.
   3. Checkout FSM handles all defined states (IDLE, READY, SELECTING, CHECKOUT, CONFIRM, SUCCESS, FAILED variants) with timeout and retry transitions
   4. DOM selector engine resolves target elements using 3-level fallback chains (data-attributes, text content, partial class match) from versioned JSON config
   5. Anti-detection utilities mask navigator.webdriver and produce randomized click trajectories with configurable coordinate spread
-**Plans**: TBD
+**Plans:** 3 plans in 3 waves
+
+Plans:
+- [ ] 01-01-PLAN.md -- Monorepo scaffold + Time server Walking Skeleton (TIME-01, TIME-02, SAFE-05)
+- [ ] 01-02-PLAN.md -- Core library foundation: error hierarchy, time client, platform interfaces, selector config (TIME-04, SAFE-03)
+- [ ] 01-03-PLAN.md -- Core library completeness: checkout FSM, selector engine, anti-detection utilities (SAFE-01, SAFE-02, SAFE-03)
 
 ### Phase 2: Userscript - Cart-to-Order Automation
 **Goal**: User can install the Tampermonkey script, configure a target purchase, and the tool automatically completes the cart-to-order flow at the precise target time
