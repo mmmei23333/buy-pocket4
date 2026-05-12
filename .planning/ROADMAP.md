@@ -1,0 +1,80 @@
+# Roadmap: 淘宝抢购助手 (Taobao Snipe Helper)
+
+## Overview
+
+Four phases deliver the complete browser-side Taobao auto-purchase sniping tool. Phase 1 builds the foundation — a time sync server and a platform-agnostic core library with anti-detection primitives, selector engine, and checkout state machine. Phase 2 is the primary deliverable: a Tampermonkey userscript that takes the user from cart to completed order at the target millisecond, with pre-flight validation and real-time countdown. Phase 3 wraps the proven core as a Chrome Extension for non-technical users. Phase 4 handles the fragile payment step — auto-paying when possible, alerting the user when manual action is needed.
+
+## Phases
+
+- [ ] **Phase 1: Foundation - Time Sync & Core Engine** - Time oracle server + shared core library (FSM, selectors, anti-detection)
+- [ ] **Phase 2: Userscript - Cart-to-Order Automation** - Tampermonkey script with full checkout flow and pre-flight validation
+- [ ] **Phase 3: Chrome Extension - Dual Distribution** - MV3 extension packaging sharing the same core library
+- [ ] **Phase 4: Payment - Auto-Payment & Polish** - Payment automation with graceful fallback to user guidance
+
+## Phase Details
+
+### Phase 1: Foundation - Time Sync & Core Engine
+**Goal**: The time oracle is deployed and the shared core library provides anti-detection, DOM selector, and checkout FSM primitives ready for browser targets
+**Mode:** mvp
+**Depends on**: Nothing (first phase)
+**Requirements**: TIME-01, TIME-02, TIME-04, SAFE-01, SAFE-02, SAFE-03, SAFE-05
+**Success Criteria** (what must be TRUE):
+  1. Time sync server responds to GET /api/time with compensated Taobao server time and precision estimate in milliseconds
+  2. NTP-style multi-sample offset computation converges to a stable local offset within 100ms of ground truth (verifiable via test suite)
+  3. Checkout FSM handles all defined states (IDLE, READY, SELECTING, CHECKOUT, CONFIRM, SUCCESS, FAILED variants) with timeout and retry transitions
+  4. DOM selector engine resolves target elements using 3-level fallback chains (data-attributes, text content, partial class match) from versioned JSON config
+  5. Anti-detection utilities mask navigator.webdriver and produce randomized click trajectories with configurable coordinate spread
+**Plans**: TBD
+
+### Phase 2: Userscript - Cart-to-Order Automation
+**Goal**: User can install the Tampermonkey script, configure a target purchase, and the tool automatically completes the cart-to-order flow at the precise target time
+**Mode:** mvp
+**Depends on**: Phase 1
+**Requirements**: CART-01, CART-02, CART-03, CART-04, CART-05, CART-06, TIME-03, SAFE-04, EXT-01
+**Success Criteria** (what must be TRUE):
+  1. User can install the .user.js script via Tampermonkey and the floating control panel appears on cart.taobao.com
+  2. User can configure target SKU, quantity, and purchase time in the floating panel (settings persist via GM_setValue)
+  3. Countdown displays with millisecond precision, synced to time server, and re-syncs every second during the final countdown
+  4. At target time, script auto-selects the correct cart item and completes checkout plus order submission without user interaction
+  5. Result notification clearly shows one of: order success, stock sold out, risk-control block, or network error
+  6. Pre-flight validation (triggered at T-5min) checks login session, selector health, and time sync status, with visual warnings for any issue
+**Plans**: TBD
+**UI hint**: yes
+
+### Phase 3: Chrome Extension - Dual Distribution
+**Goal**: Non-technical users can install the Chrome Extension and get the same cart-to-order sniping capability as the userscript, powered by the same core library
+**Mode:** mvp
+**Depends on**: Phase 2
+**Requirements**: EXT-02, EXT-03, EXT-04
+**Success Criteria** (what must be TRUE):
+  1. User can install the Chrome Extension from a .zip file and open the popup to see a config panel matching the userscript experience
+  2. Extension activates automatically on cart.taobao.com with the floating control panel, no manual trigger needed
+  3. Extension completes the full checkout flow with parity to the userscript (same core logic, chrome.* storage/network adapters)
+  4. Extension configuration persists via chrome.storage.local and survives browser restarts
+**Plans**: TBD
+**UI hint**: yes
+
+### Phase 4: Payment - Auto-Payment & Polish
+**Goal**: After order creation, the tool handles payment automatically when possible and guides the user with clear prompts when manual intervention is required
+**Mode:** mvp
+**Depends on**: Phase 2 (Phase 3 is a parallel distribution track, not a hard dependency for payment)
+**Requirements**: PAY-01, PAY-02, PAY-03, PAY-04, PAY-05
+**Success Criteria** (what must be TRUE):
+  1. After order submission, the tool automatically enters the payment page and identifies the active payment scenario (password-free, password, QR code)
+  2. Password-free payments complete automatically — the order transitions from unpaid to paid without user action
+  3. Payment priority chain executes in order: password-free, then Huabei, then Yu'ebao, then balance — falling through gracefully when a method is unavailable
+  4. When password or QR code is required, user receives a prominent 15-second countdown notification with clear action instructions
+  5. Payment result is displayed unambiguously: paid, pending payment (awaiting user action), or failed with a specific reason (e.g., insufficient balance, risk rejection)
+**Plans**: TBD
+
+## Progress
+
+**Execution Order:**
+Phases execute in numeric order: 1 → 2 → 3 → 4
+
+| Phase | Plans Complete | Status | Completed |
+|-------|----------------|--------|-----------|
+| 1. Foundation - Time Sync & Core Engine | 0/0 | Not started | - |
+| 2. Userscript - Cart-to-Order Automation | 0/0 | Not started | - |
+| 3. Chrome Extension - Dual Distribution | 0/0 | Not started | - |
+| 4. Payment - Auto-Payment & Polish | 0/0 | Not started | - |
