@@ -9,3 +9,7 @@ export type { IStorage, INetwork, INotification } from "./interfaces.js";
 // TIME-04: Client time utilities
 export { getMonotonicTime, getLocalTime, computeLocalOffset, getEffectiveTime } from "./time.js";
 export type { TimeSyncState } from "./time.js";
+
+// D-09/D-10/D-12: Versioned selector configuration
+export { SELECTORS_V1, SelectorLevel } from "./selectors/index.js";
+export type { SelectorEntry, PageSelectors, SelectorsConfig } from "./selectors/index.js";
