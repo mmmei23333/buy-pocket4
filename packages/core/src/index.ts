@@ -17,3 +17,7 @@ export type { SelectorEntry, PageSelectors, SelectorsConfig } from "./selectors/
 // Checkout FSM (Pattern 2)
 export { checkoutTransitions, createFSM } from "./checkout-fsm.js";
 export type { CheckoutState, CheckoutEvent, TransitionMap, FSMOptions, FSMInstance } from "./checkout-fsm.js";
+
+// SAFE-03 / D-11: DOM selector engine with 3-level fallback
+export { resolveSelector, validateSelectors } from "./selectors.js";
+export type { SelectorResolution } from "./selectors.js";
