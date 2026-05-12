@@ -38,8 +38,8 @@
 
 ### Safety & Reliability (SAFE)
 
-- [ ] **SAFE-01**: 浏览器指纹加固：隐藏 `navigator.webdriver` 等自动化标记
-- [ ] **SAFE-02**: 人类行为模拟：点击坐标贝塞尔曲线、操作间隔随机化
+- [x] **SAFE-01**: 浏览器指纹加固：隐藏 `navigator.webdriver` 等自动化标记
+- [x] **SAFE-02**: 人类行为模拟：点击坐标贝塞尔曲线、操作间隔随机化
 - [x] **SAFE-03**: DOM 选择器带多级降级链（data-属性 → 文本内容 → 部分类名匹配）
 - [ ] **SAFE-04**: 前置校验仪表盘：抢购前 5 分钟检查登录态、选择器有效性、时间同步、支付就绪
 - [x] **SAFE-05**: 用户淘宝 Session 和支付信息全程不离开本地浏览器，时间服务器无状态
@@ -88,8 +88,8 @@
 | EXT-02 | Phase 3 | Pending |
 | EXT-03 | Phase 3 | Pending |
 | EXT-04 | Phase 3 | Pending |
-| SAFE-01 | Phase 1 | Pending |
-| SAFE-02 | Phase 1 | Pending |
+| SAFE-01 | Phase 1 | Complete |
+| SAFE-02 | Phase 1 | Complete |
 | SAFE-03 | Phase 1 | Complete |
 | SAFE-04 | Phase 2 | Pending |
 | SAFE-05 | Phase 1 | Complete |

@@ -6,7 +6,7 @@ Four phases deliver the complete browser-side Taobao auto-purchase sniping tool.
 
 ## Phases
 
-- [ ] **Phase 1: Foundation - Time Sync & Core Engine** - Time oracle server + shared core library (FSM, selectors, anti-detection)
+- [x] **Phase 1: Foundation - Time Sync & Core Engine** - Time oracle server + shared core library (FSM, selectors, anti-detection) (completed 2026-05-12)
 - [ ] **Phase 2: Userscript - Cart-to-Order Automation** - Tampermonkey script with full checkout flow and pre-flight validation
 - [ ] **Phase 3: Chrome Extension - Dual Distribution** - MV3 extension packaging sharing the same core library
 - [ ] **Phase 4: Payment - Auto-Payment & Polish** - Payment automation with graceful fallback to user guidance
@@ -24,7 +24,7 @@ Four phases deliver the complete browser-side Taobao auto-purchase sniping tool.
   3. Checkout FSM handles all defined states (IDLE, READY, SELECTING, CHECKOUT, CONFIRM, SUCCESS, FAILED variants) with timeout and retry transitions
   4. DOM selector engine resolves target elements using 3-level fallback chains (data-attributes, text content, partial class match) from versioned JSON config
   5. Anti-detection utilities mask navigator.webdriver and produce randomized click trajectories with configurable coordinate spread
-**Plans:** 3 plans in 3 waves
+**Plans:** 3/3 plans complete
 
 Plans:
 **Wave 1**
@@ -34,7 +34,7 @@ Plans:
 - [x] 01-02-PLAN.md -- Core library foundation: error hierarchy, time client, platform interfaces, selector config (TIME-04, SAFE-03)
 
 **Wave 3** *(blocked on Wave 2 completion)*
-- [ ] 01-03-PLAN.md -- Core library completeness: checkout FSM, selector engine, anti-detection utilities (SAFE-01, SAFE-02, SAFE-03)
+- [x] 01-03-PLAN.md -- Core library completeness: checkout FSM, selector engine, anti-detection utilities (SAFE-01, SAFE-02, SAFE-03)
 
 ### Phase 2: Userscript - Cart-to-Order Automation
 **Goal**: User can install the Tampermonkey script, configure a target purchase, and the tool automatically completes the cart-to-order flow at the precise target time
@@ -84,7 +84,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Foundation - Time Sync & Core Engine | 0/0 | Not started | - |
+| 1. Foundation - Time Sync & Core Engine | 3/3 | Complete   | 2026-05-12 |
 | 2. Userscript - Cart-to-Order Automation | 0/0 | Not started | - |
 | 3. Chrome Extension - Dual Distribution | 0/0 | Not started | - |
 | 4. Payment - Auto-Payment & Polish | 0/0 | Not started | - |
