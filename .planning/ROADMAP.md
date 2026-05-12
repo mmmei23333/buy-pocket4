@@ -28,7 +28,7 @@ Four phases deliver the complete browser-side Taobao auto-purchase sniping tool.
 
 Plans:
 **Wave 1**
-- [ ] 01-01-PLAN.md -- Monorepo scaffold + Time server Walking Skeleton (TIME-01, TIME-02, SAFE-05)
+- [x] 01-01-PLAN.md -- Monorepo scaffold + Time server Walking Skeleton (TIME-01, TIME-02, SAFE-05)
 
 **Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 01-02-PLAN.md -- Core library foundation: error hierarchy, time client, platform interfaces, selector config (TIME-04, SAFE-03)
