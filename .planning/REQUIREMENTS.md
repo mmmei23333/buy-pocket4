@@ -10,7 +10,7 @@
 - [x] **TIME-01**: 时间同步服务提供 GET /api/time 接口，返回补偿后的淘宝服务器时间（精度目标 <100ms）
 - [x] **TIME-02**: 客户端通过多次采样 + NTP 风格四时间戳补偿算法计算本地时钟偏移量
 - [ ] **TIME-03**: 客户端在倒计时最后阶段以每秒频率重新同步，维持偏移量精度
-- [ ] **TIME-04**: 客户端使用 `performance.now()` 单调时钟进行抢购触发计时
+- [x] **TIME-04**: 客户端使用 `performance.now()` 单调时钟进行抢购触发计时
 
 ### Cart Automation (CART)
 
@@ -40,7 +40,7 @@
 
 - [ ] **SAFE-01**: 浏览器指纹加固：隐藏 `navigator.webdriver` 等自动化标记
 - [ ] **SAFE-02**: 人类行为模拟：点击坐标贝塞尔曲线、操作间隔随机化
-- [ ] **SAFE-03**: DOM 选择器带多级降级链（data-属性 → 文本内容 → 部分类名匹配）
+- [x] **SAFE-03**: DOM 选择器带多级降级链（data-属性 → 文本内容 → 部分类名匹配）
 - [ ] **SAFE-04**: 前置校验仪表盘：抢购前 5 分钟检查登录态、选择器有效性、时间同步、支付就绪
 - [x] **SAFE-05**: 用户淘宝 Session 和支付信息全程不离开本地浏览器，时间服务器无状态
 
@@ -72,7 +72,7 @@
 | TIME-01 | Phase 1 | Complete |
 | TIME-02 | Phase 1 | Complete |
 | TIME-03 | Phase 2 | Pending |
-| TIME-04 | Phase 1 | Pending |
+| TIME-04 | Phase 1 | Complete |
 | CART-01 | Phase 2 | Pending |
 | CART-02 | Phase 2 | Pending |
 | CART-03 | Phase 2 | Pending |
@@ -90,7 +90,7 @@
 | EXT-04 | Phase 3 | Pending |
 | SAFE-01 | Phase 1 | Pending |
 | SAFE-02 | Phase 1 | Pending |
-| SAFE-03 | Phase 1 | Pending |
+| SAFE-03 | Phase 1 | Complete |
 | SAFE-04 | Phase 2 | Pending |
 | SAFE-05 | Phase 1 | Complete |
 

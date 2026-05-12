@@ -31,7 +31,7 @@ Plans:
 - [x] 01-01-PLAN.md -- Monorepo scaffold + Time server Walking Skeleton (TIME-01, TIME-02, SAFE-05)
 
 **Wave 2** *(blocked on Wave 1 completion)*
-- [ ] 01-02-PLAN.md -- Core library foundation: error hierarchy, time client, platform interfaces, selector config (TIME-04, SAFE-03)
+- [x] 01-02-PLAN.md -- Core library foundation: error hierarchy, time client, platform interfaces, selector config (TIME-04, SAFE-03)
 
 **Wave 3** *(blocked on Wave 2 completion)*
 - [ ] 01-03-PLAN.md -- Core library completeness: checkout FSM, selector engine, anti-detection utilities (SAFE-01, SAFE-02, SAFE-03)
