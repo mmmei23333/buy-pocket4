@@ -13,3 +13,7 @@ export type { TimeSyncState } from "./time.js";
 // D-09/D-10/D-12: Versioned selector configuration
 export { SELECTORS_V1, SelectorLevel } from "./selectors/index.js";
 export type { SelectorEntry, PageSelectors, SelectorsConfig } from "./selectors/index.js";
+
+// Checkout FSM (Pattern 2)
+export { checkoutTransitions, createFSM } from "./checkout-fsm.js";
+export type { CheckoutState, CheckoutEvent, TransitionMap, FSMOptions, FSMInstance } from "./checkout-fsm.js";
