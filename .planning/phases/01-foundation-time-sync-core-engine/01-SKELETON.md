@@ -14,7 +14,7 @@ A developer runs the monorepo build, starts the time server, and receives compen
 | Monorepo tool | pnpm workspaces (flat packages/*) | Required by vite-plugin-monkey scaffolding |
 | Language | TypeScript 6.0.3 (ESM-only) | Full GM API types; ESM-only avoids dual-package hazard |
 | Build toolchain | Vite 8.0.12 | Both vite-plugin-monkey and @crxjs/vite-plugin are Vite-native |
-| Testing | Vitest | Zero-config TS; shared vitest.workspace.ts |
+| Testing | Vitest | Zero-config TS; shared vitest.config.ts |
 | Time server | Express 5.2.0 + ntp-time-sync 0.5.0 | Minimal boilerplate; multi-server NTP |
 | Rate limiting | express-rate-limit 60 req/min | Stateless design needs no auth |
 | Directory layout | Flat packages/ (core, userscript, extension, time-server) | One npm package per deployable; D-01 |
@@ -25,7 +25,7 @@ A developer runs the monorepo build, starts the time server, and receives compen
 
 - [x] Project scaffold -- pnpm workspaces, root tsconfig.json (D-01, D-02, D-03)
 - [x] Build -- pnpm -r build compiles all 4 packages
-- [x] Test runner -- vitest.workspace.ts
+- [x] Test runner -- vitest.config.ts
 - [x] Time server -- GET /api/time (TIME-01, TIME-02)
 - [x] Core library -- barrel export (D-13)
 
