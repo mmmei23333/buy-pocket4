@@ -21,3 +21,14 @@ export type { CheckoutState, CheckoutEvent, TransitionMap, FSMOptions, FSMInstan
 // SAFE-03 / D-11: DOM selector engine with 3-level fallback
 export { resolveSelector, validateSelectors } from "./selectors.js";
 export type { SelectorResolution } from "./selectors.js";
+
+// SAFE-01 / SAFE-02: Anti-detection utilities
+export {
+  maskWebdriver,
+  maskChromeRuntime,
+  randomizeClick,
+  createHumanMouseEvent,
+  exponentialDelay,
+  generateClickTrajectory,
+} from "./anti-detect.js";
+export type { HumanMouseEventOptions, ClickTrajectory } from "./anti-detect.js";
