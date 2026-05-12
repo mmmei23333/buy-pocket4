@@ -1,0 +1,14 @@
+{
+  "name": "@taobao-snipe/userscript",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "dependencies": {
+    "@taobao-snipe/core": "workspace:*"
+  },
+  "devDependencies": {
+    "vite": "^8.0.12",
+    "vite-plugin-monkey": "^8.0.5",
+    "typescript": "^6.0.3"
+  }
+}
