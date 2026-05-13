@@ -261,6 +261,7 @@ export async function initPanel(
     updateStatus(label: string) {
       if (slab) slab.textContent = label;
     },
+    getPreflightContainer() { return pfs; },
     updatePreflight(r: PreflightResult) {
       if (pfs) {
         pfs.style.display = "block";

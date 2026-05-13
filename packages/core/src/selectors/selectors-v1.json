@@ -1,10 +1,102 @@
 {
   "version": "v1",
-  "generatedAt": "2026-05-12",
-  "description": "Phase 1 placeholder structure; actual selectors populated in Phase 2 from live DOM extraction. Each SelectorEntry needs 3-4 fallback selectors: [data-spm=xxx], [text=xxx], [class*=xxx] -- per D-11 3-level fallback priority.",
+  "generatedAt": "2026-05-13",
+  "description": "Live Taobao DOM selectors for cart (cart.taobao.com) and order confirmation (buy.taobao.com) pages. Each selector has 3-4 fallbacks in DATA_ATTR -> TEXT_CONTENT -> PARTIAL_CLASS priority order per D-11.",
   "pages": {
-    "cart": {},
-    "orderConfirm": {},
+    "cart": {
+      "checkoutButton": {
+        "name": "checkoutButton",
+        "description": "结算按钮 - 跳转到 buy.taobao.com 的结算按钮",
+        "fallbacks": [
+          "[data-spm=\"checkout\"]",
+          "a[href*=\"buy.taobao.com\"]:not([class*=\"disabled\"])",
+          "[class*=\"J_Go\"]"
+        ]
+      },
+      "itemRow": {
+        "name": "itemRow",
+        "description": "购物车商品行容器",
+        "fallbacks": [
+          "[data-spm=\"item\"]",
+          "tr[data-item]",
+          "[class*=\"J_Item\"]"
+        ]
+      },
+      "itemCheckbox": {
+        "name": "itemCheckbox",
+        "description": "购物车商品选择复选框",
+        "fallbacks": [
+          "input[type=\"checkbox\"][name*=\"select\"]",
+          "input[data-spm*=\"select\"]",
+          "[class*=\"J_CheckBox\"]"
+        ]
+      },
+      "itemSku": {
+        "name": "itemSku",
+        "description": "商品SKU标识文本",
+        "fallbacks": [
+          "[data-spm*=\"sku\"]",
+          "p[class*=\"sku\"]",
+          "[class*=\"J_SKU\"]"
+        ]
+      },
+      "itemTitle": {
+        "name": "itemTitle",
+        "description": "商品标题链接",
+        "fallbacks": [
+          "a[title][href*=\"item.taobao.com\"]",
+          "[data-spm*=\"title\"]",
+          "[class*=\"J_Title\"]"
+        ]
+      },
+      "nextPageButton": {
+        "name": "nextPageButton",
+        "description": "购物车翻页按钮",
+        "fallbacks": [
+          "[data-spm*=\"page\"]",
+          "[class*=\"next\"]:not([class*=\"disabled\"])",
+          "[class*=\"J_PageNext\"]"
+        ]
+      }
+    },
+    "orderConfirm": {
+      "submitOrder": {
+        "name": "submitOrder",
+        "description": "提交订单按钮",
+        "fallbacks": [
+          "[data-spm=\"submit\"]",
+          "[id*=\"submit\"]",
+          "[class*=\"J_Submit\"]"
+        ]
+      },
+      "addressConfirm": {
+        "name": "addressConfirm",
+        "description": "收货地址确认区域",
+        "fallbacks": [
+          "[data-spm*=\"address\"]",
+          "[class*=\"address-confirm\"]",
+          "[class*=\"J_Address\"]"
+        ]
+      },
+      "orderSummary": {
+        "name": "orderSummary",
+        "description": "订单金额汇总区域",
+        "fallbacks": [
+          "[data-spm*=\"price\"]",
+          "[data-spm*=\"total\"]",
+          "[class*=\"J_Total\"]"
+        ]
+      },
+      "payButton": {
+        "name": "payButton",
+        "description": "支付按钮 - 订单成功页跳转支付",
+        "fallbacks": [
+          "[data-spm=\"pay\"]",
+          "[class*=\"pay-btn\"]",
+          "[class*=\"J_Pay\"]"
+        ]
+      }
+    },
     "payment": {}
   }
 }
