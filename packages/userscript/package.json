@@ -3,12 +3,18 @@
   "version": "0.1.0",
   "type": "module",
   "private": true,
+  "scripts": {
+    "test": "vitest run",
+    "build": "vite build"
+  },
   "dependencies": {
     "@taobao-snipe/core": "workspace:*"
   },
   "devDependencies": {
+    "jsdom": "^26.1.0",
+    "typescript": "^6.0.3",
     "vite": "^8.0.12",
     "vite-plugin-monkey": "^8.0.5",
-    "typescript": "^6.0.3"
+    "vitest": "^4.1.6"
   }
 }
