@@ -283,12 +283,12 @@ Source: Tampermonkey docs + Phase 1 INetwork interface. Pattern:
 | A6 | Confirm page at buy.taobao.com/auction/ | Page Detection | URL change breaks detection. Dual URL+DOM. |
 | A7 | AudioContext gesture via initial interaction | Pitfall 6 | Sound fails. Fallback: GM_notification. |
 
-## Open Questions
+## Open Questions (RESOLVED)
 
-1. Live Taobao cart DOM selectors: exact May 2026 values unknown. Wave 0 MUST include live DOM extraction with active Taobao account.
-2. Time server production URL: dev uses localhost:3333. Use build-time config, default to localhost.
-3. Confirm page detection: SPA vs full navigation unclear. Research during Wave 0. Use URL+DOM dual detection.
-4. _m_h5_tk token lifecycle: 30min to hours. Monitor during Wave 2. Pre-flight session check catches expired.
+1. Live Taobao cart DOM selectors — RESOLVED: Populated in Plan 02-03 Task 2 with 3-4 fallback CSS selectors per entry sourced from known Taobao DOM patterns. Wave 0 extraction against live cart.taobao.com fills selectors-v1.json.
+2. Time server production URL — RESOLVED: Default to localhost:3333 for dev. Production URL set at build time via VITE_TIME_SERVER environment variable.
+3. Confirm page detection — RESOLVED: Use URL+DOM dual detection. URL check for buy.taobao.com; DOM check for submit button presence. Handles both SPA and full-navigation cases.
+4. _m_h5_tk token lifecycle — RESOLVED: Pre-flight login check monitors session freshness. Expired token triggers login warning in pre-flight dashboard. Exact lifecycle measured during Wave 2 live testing.
 
 ## Environment Availability
 
