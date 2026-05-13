@@ -27,6 +27,8 @@ import { PanelState } from "./types.js";
 import type { SnipeConfig as ConfigType, PanelPosition as PosType } from "./types.js";
 import type { TimeSyncState } from "@taobao-snipe/core";
 import { createOrchestrator, checkRehydration } from './orchestrator.js';
+import { createPreflight } from './preflight.js';
+import { SELECTORS_V1 } from '@taobao-snipe/core';
 import { initAudioContext, playSuccessChime, playFailureTone, stopAll } from './sound.js';
 
 async function main(): Promise<void> {
@@ -117,7 +119,7 @@ async function main(): Promise<void> {
       storage,
       notification: notifier,
       panel,
-      selectors: { version: "v1", generatedAt: "2026-05-12", description: "selectors", pages: { cart: {}, orderConfirm: {}, payment: {} } },
+      selectors: SELECTORS_V1,
       sound: { playSuccessChime, playFailureTone, stopAll },
     });
   }
@@ -196,9 +198,39 @@ async function main(): Promise<void> {
           const validationErrors = validateConfig(config);
           if (!validationErrors) {
             panel.setState(PanelState.ARMED);
+
+          // T-5min pre-flight trigger (D-30)
+          const remaining = config.targetTime - Date.now();
+          if (remaining <= 300000 && !preflightStarted) {
+            preflightStarted = true;
+            panel.setState(PanelState.PRE_FLIGHT);
+            preflight.refresh().then(() => {
+              panel.updatePreflight({
+                checks: preflight.getResults().map(r => ({
+                  name: r.name,
+                  status: r.status === "warn" ? "fail" : r.status,
+                  detail: r.detail,
+                  checkedAt: r.checkedAt,
+                })),
+                overallStatus: preflight.getOverallStatus(),
+              });
+              preflight.startAutoRefresh(30000);
+            });
+          }
           }
         }
       },
+    );
+
+    // Pre-flight setup
+    let preflightStarted = false;
+    const preflightContainer = panel.getPreflightContainer();
+    const preflight = createPreflight(
+      preflightContainer,
+      storage,
+      SELECTORS_V1,
+      network,
+      timeSync,
     );
 
     // Start time sync polling
@@ -211,6 +243,7 @@ async function main(): Promise<void> {
       // On zero: flash effect placeholder (Plan 02 wires orchestrator)
       panel.updateCountdown("Sniping...", "critical");
       panel.setState(PanelState.SNIPING);
+      preflight.destroy();
     });
 
     // Sync immediately
