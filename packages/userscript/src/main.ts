@@ -26,6 +26,8 @@ import type { SnipeConfig, PanelPosition } from "./types.js";
 import { PanelState } from "./types.js";
 import type { SnipeConfig as ConfigType, PanelPosition as PosType } from "./types.js";
 import type { TimeSyncState } from "@taobao-snipe/core";
+import { createOrchestrator, checkRehydration } from './orchestrator.js';
+import { initAudioContext, playSuccessChime, playFailureTone, stopAll } from './sound.js';
 
 async function main(): Promise<void> {
   // 1. Anti-detection
@@ -36,6 +38,7 @@ async function main(): Promise<void> {
 
   // 3. Create adapters
   const storage = new GMStorageAdapter<unknown>();
+  const rehydration = await checkRehydration(storage);
   const network = new GMNetworkAdapter();
   const notifier = new GMNotificationAdapter();
 
@@ -109,6 +112,16 @@ async function main(): Promise<void> {
     setupConfigForm();
   }
 
+  function createOrch(config: SnipeConfig): any {
+    return createOrchestrator({
+      storage,
+      notification: notifier,
+      panel,
+      selectors: { version: "v1", generatedAt: "2026-05-12", description: "selectors", pages: { cart: {}, orderConfirm: {}, payment: {} } },
+      sound: { playSuccessChime, playFailureTone, stopAll },
+    });
+  }
+
   function setupConfigForm(): void {
     const configPlaceholder = panel.getElement().querySelector(
       "[data-config-placeholder]",
@@ -153,6 +166,8 @@ async function main(): Promise<void> {
       const d = new Date(config.targetTime);
       targetTimeEl.textContent = "target: " + d.toISOString().replace("T", " ").slice(0, 23);
     }
+
+    orchestrator = createOrch(config);
 
     // Create time sync client
     const timeSync = new TimeSyncClient(

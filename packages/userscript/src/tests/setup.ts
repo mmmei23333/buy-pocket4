@@ -132,6 +132,29 @@ const addStyleCalls: string[] = [];
 (globalThis as unknown as Record<string, unknown>).__gmAddStyleCalls =
   addStyleCalls;
 
+// Mock AudioContext for sound unit tests (Web Audio API not available in jsdom)
+(globalThis as any).AudioContext = class {
+  state = "running";
+  createOscillator() {
+    return {
+      type: "sine" as const,
+      frequency: { setValueAtTime(_t: number, _f: number) {}, linearRampToValueAtTime(_f: number, _t: number) {} },
+      connect(_n?: any) {},
+      start(_t?: number) {},
+      stop(_t?: number) {},
+    };
+  }
+  createGain() {
+    return {
+      gain: { setValueAtTime(_v: number, _t: number) {}, linearRampToValueAtTime(_v: number, _t: number) {} },
+      connect(_n?: any) {},
+    };
+  }
+  resume() { this.state = "running"; return Promise.resolve(); }
+  close() { this.state = "closed"; return Promise.resolve(); }
+  get destination() { return {}; }
+};
+
 // Clear all mocks between tests
 (globalThis as unknown as Record<string, unknown>).__gmClearAll = (): void => {
   gmStore.clear();
