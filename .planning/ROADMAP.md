@@ -48,7 +48,17 @@ Plans:
   4. At target time, script auto-selects the correct cart item and completes checkout plus order submission without user interaction
   5. Result notification clearly shows one of: order success, stock sold out, risk-control block, or network error
   6. Pre-flight validation (triggered at T-5min) checks login session, selector health, and time sync status, with visual warnings for any issue
-**Plans**: TBD
+**Plans:** 3 plans
+
+Plans:
+**Wave 1**
+- [ ] 02-01-PLAN.md -- Panel UI, config form, countdown display, GM adapters, time sync client (CART-01, CART-06, TIME-03, EXT-01)
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [ ] 02-02-PLAN.md -- Cart scraper, FSM checkout orchestrator, result banner, sound alerts, main.ts wiring (CART-02, CART-03, CART-04, CART-05)
+
+**Wave 3** *(blocked on Wave 2 completion)*
+- [ ] 02-03-PLAN.md -- Pre-flight dashboard, selector population for cart and orderConfirm pages, wiring (SAFE-04)
 **UI hint**: yes
 
 ### Phase 3: Chrome Extension - Dual Distribution
@@ -85,6 +95,6 @@ Phases execute in numeric order: 1 → 2 → 3 → 4
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Foundation - Time Sync & Core Engine | 3/3 | Complete   | 2026-05-12 |
-| 2. Userscript - Cart-to-Order Automation | 0/0 | Not started | - |
+| 2. Userscript - Cart-to-Order Automation | 0/3 | Planned | - |
 | 3. Chrome Extension - Dual Distribution | 0/0 | Not started | - |
 | 4. Payment - Auto-Payment & Polish | 0/0 | Not started | - |
