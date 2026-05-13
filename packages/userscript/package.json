@@ -7,8 +7,9 @@
     "@taobao-snipe/core": "workspace:*"
   },
   "devDependencies": {
+    "jsdom": "^26.1.0",
+    "typescript": "^6.0.3",
     "vite": "^8.0.12",
-    "vite-plugin-monkey": "^8.0.5",
-    "typescript": "^6.0.3"
+    "vite-plugin-monkey": "^8.0.5"
   }
 }
