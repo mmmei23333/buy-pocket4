@@ -52,13 +52,13 @@ Plans:
 
 Plans:
 **Wave 1**
-- [ ] 02-01-PLAN.md -- Panel UI, config form, countdown display, GM adapters, time sync client (CART-01, CART-06, TIME-03, EXT-01)
+- [x] 02-01-PLAN.md -- Panel UI, config form, countdown display, GM adapters, time sync client (CART-01, CART-06, TIME-03, EXT-01)
 
 **Wave 2** *(blocked on Wave 1 completion)*
-- [ ] 02-02-PLAN.md -- Cart scraper, FSM checkout orchestrator, result banner, sound alerts, main.ts wiring (CART-02, CART-03, CART-04, CART-05)
+- [x] 02-02-PLAN.md -- Cart scraper, FSM checkout orchestrator, result banner, sound alerts, main.ts wiring (CART-02, CART-03, CART-04, CART-05)
 
 **Wave 3** *(blocked on Wave 2 completion)*
-- [ ] 02-03-PLAN.md -- Pre-flight dashboard, selector population for cart and orderConfirm pages, wiring (SAFE-04)
+- [x] 02-03-PLAN.md -- Pre-flight dashboard, selector population for cart and orderConfirm pages, wiring (SAFE-04)
 **UI hint**: yes
 
 ### Phase 3: Chrome Extension - Dual Distribution
