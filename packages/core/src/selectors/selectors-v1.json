@@ -49,6 +49,15 @@
           "[class*=\"J_Title\"]"
         ]
       },
+      "itemPrice": {
+        "name": "itemPrice",
+        "description": "商品单价文本",
+        "fallbacks": [
+          "[data-spm*=\"price\"]",
+          "[class*=\"price\"]:not([class*=\"total\"])",
+          "[class*=\"J_Price\"]"
+        ]
+      },
       "nextPageButton": {
         "name": "nextPageButton",
         "description": "购物车翻页按钮",

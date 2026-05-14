@@ -26,7 +26,7 @@ import type { SnipeConfig, PanelPosition } from "./types.js";
 import { PanelState } from "./types.js";
 import type { SnipeConfig as ConfigType, PanelPosition as PosType } from "./types.js";
 import type { TimeSyncState } from "@taobao-snipe/core";
-import { createOrchestrator, checkRehydration } from './orchestrator.js';
+import { createOrchestrator, checkRehydration, type OrchestratorAPI } from './orchestrator.js';
 import { createPreflight } from './preflight.js';
 import { SELECTORS_V1 } from '@taobao-snipe/core';
 import { initAudioContext, playSuccessChime, playFailureTone, stopAll } from './sound.js';
@@ -43,6 +43,7 @@ async function main(): Promise<void> {
   const rehydration = await checkRehydration(storage);
   const network = new GMNetworkAdapter();
   const notifier = new GMNotificationAdapter();
+  let orchestrator: OrchestratorAPI | null = null;
 
   // 4. Load persisted state
   const savedConfig = await storage.get<SnipeConfig>("snipeConfig");
@@ -79,8 +80,14 @@ async function main(): Promise<void> {
     el.style.borderRadius = "50%";
   }
 
-  // 9. Show onboarding if first install
-  if (!onboardingComplete) {
+  // 9. Page navigation rehydration: resume FSM from checkpoint
+  if (rehydration) {
+    orchestrator = createOrch(rehydration.config);
+    orchestrator.start(rehydration.config);
+    panel.setState(PanelState.SNIPING);
+    panel.updateStatus("已恢复抢购流程...");
+  } else if (!onboardingComplete) {
+    // 10. Show onboarding if first install
     const onboardingEl = createOnboarding(
       panel.getElement(),
       storage,
@@ -90,7 +97,6 @@ async function main(): Promise<void> {
         setupConfigForm();
       },
     );
-    // Find the onboarding section or add to panel
     const configPlaceholder = panel.getElement().querySelector(
       "[data-config-placeholder]",
     ) as HTMLElement;
@@ -98,7 +104,6 @@ async function main(): Promise<void> {
       configPlaceholder.innerHTML = "";
       configPlaceholder.appendChild(onboardingEl);
       panel.setState(PanelState.FIRST_INSTALL);
-      // Store onboarding seen state
       storage.set("onboardingComplete", false); // Will be set to true on dismiss
     }
   } else if (initialConfig) {
@@ -114,7 +119,7 @@ async function main(): Promise<void> {
     setupConfigForm();
   }
 
-  function createOrch(config: SnipeConfig): any {
+  function createOrch(config: SnipeConfig): OrchestratorAPI {
     return createOrchestrator({
       storage,
       notification: notifier,
@@ -240,10 +245,10 @@ async function main(): Promise<void> {
     const syncState = timeSync.getLastSyncState();
     const offset = syncState?.localOffset ?? 0;
     countdown.start(config.targetTime, offset, () => {
-      // On zero: flash effect placeholder (Plan 02 wires orchestrator)
       panel.updateCountdown("Sniping...", "critical");
       panel.setState(PanelState.SNIPING);
       preflight.destroy();
+      orchestrator?.start(config);
     });
 
     // Sync immediately
@@ -255,6 +260,15 @@ async function main(): Promise<void> {
     if (c.quantity < 1 || c.quantity > 99) return "Invalid quantity";
     if (c.targetTime <= Date.now()) return "Time in past";
     return null;
+  }
+
+  // Wire stop button to orchestrator
+  const stopBtn = panel.getElement().querySelector('[data-stop-btn]') as HTMLElement;
+  if (stopBtn) {
+    stopBtn.addEventListener('click', () => {
+      orchestrator?.stop();
+      orchestrator = null;
+    });
   }
 }
 

@@ -16,6 +16,7 @@ export interface PanelAPI {
   getState(): PanelState;
   updateCountdown(text: string, stage?: string): void;
   updateStatus(label: string): void;
+  getPreflightContainer(): HTMLElement;
   updatePreflight(result: PreflightResult): void;
   showResult(success: boolean, detail: string): void;
   destroy(): void;
@@ -48,7 +49,7 @@ export function createPanelDOM(): HTMLElement {
   iconSpan.style.cssText = "display:inline-flex;margin-right:8px";
 
   const titleEl = document.createElement("span");
-  titleEl.textContent = "Snipe Helper";
+  titleEl.textContent = "抢购助手";
   titleEl.style.cssText = "font-size:16px;font-weight:600;flex:1";
 
   const minimizeBtn = document.createElement("button");
@@ -110,7 +111,7 @@ export function createPanelDOM(): HTMLElement {
 
   const stopBtn = document.createElement("button");
   stopBtn.setAttribute("data-stop-btn", "true");
-  stopBtn.textContent = "Stop Snipe";
+  stopBtn.textContent = "停止抢购";
   stopBtn.style.cssText = "display:none;width:calc(100% - 32px);margin:8px 16px;padding:8px 0;background:#ff4757;color:#fff;border:none;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer";
 
   panel.appendChild(header);
