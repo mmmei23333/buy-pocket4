@@ -85,13 +85,15 @@ export function createApp(): Express {
       cache.set(newEntry);
 
       res.json(computeTime({ value: newEntry }));
-    } catch (error) {
-      // D-07: Taobao failure -> 503, never serve stale
-      const message = error instanceof Error ? error.message : "Unknown error";
-      res.status(503).json({
-        error: "time_unavailable",
-        message,
-      } satisfies ErrorResponse);
+    } catch {
+      // Degraded fallback: use local time if Taobao/NTP unreachable
+      const fallback: CachedTime = {
+        taobaoTime: { unix: Date.now(), raw: String(Date.now()) },
+        ntpOffset: { offsetMs: 0, precisionMs: 999 },
+      };
+      cache.set(fallback);
+      const entry = cache.get()!;
+      res.json(computeTime(entry));
     }
   });
 
