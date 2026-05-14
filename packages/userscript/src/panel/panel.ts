@@ -9,6 +9,7 @@ import { createPanelStateMachine } from "./panel-state.js";
 
 const SVG_ICON = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="#00d4ff" stroke-width="1.5"/><circle cx="8" cy="8" r="3" fill="#00d4ff" opacity="0.6"/></svg>';
 const MINIMIZE_ICON = '<svg width="14" height="14" viewBox="0 0 14 14"><line x1="3" y1="7" x2="11" y2="7" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/></svg>';
+const EXPAND_ICON = '<svg width="14" height="14" viewBox="0 0 14 14"><line x1="3" y1="7" x2="11" y2="7" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><line x1="7" y1="3" x2="7" y2="11" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/></svg>';
 
 export interface PanelAPI {
   getElement(): HTMLElement;
@@ -157,17 +158,32 @@ export async function initPanel(
 
   // Minimize toggle
   const minimizeBtn = panel.querySelector("[data-minimize-btn]") as HTMLElement;
-  if (minimizeBtn) {
+  const headerIcon = panel.querySelector("[data-panel-header] span:first-child") as HTMLElement;
+  const headerTitle = panel.querySelector("[data-panel-header] span:last-of-type") as HTMLElement;
+  const minimizeHeader = panel.querySelector("[data-panel-header]") as HTMLElement;
+  if (minimizeBtn && minimizeHeader) {
     minimizeBtn.addEventListener("click", () => {
       isMinimized = !isMinimized;
       if (isMinimized) {
         panel.style.maxHeight = "48px";
         panel.style.width = "48px";
         panel.style.borderRadius = "50%";
+        minimizeHeader.style.padding = "0";
+        minimizeHeader.style.justifyContent = "center";
+        minimizeHeader.style.borderBottom = "none";
+        if (headerIcon) headerIcon.style.display = "none";
+        if (headerTitle) headerTitle.style.display = "none";
+        minimizeBtn.innerHTML = EXPAND_ICON;
       } else {
         panel.style.maxHeight = "300px";
         panel.style.width = "380px";
         panel.style.borderRadius = "12px";
+        minimizeHeader.style.padding = "";
+        minimizeHeader.style.justifyContent = "";
+        minimizeHeader.style.borderBottom = "";
+        if (headerIcon) headerIcon.style.display = "";
+        if (headerTitle) headerTitle.style.display = "";
+        minimizeBtn.innerHTML = MINIMIZE_ICON;
       }
       storage.set("panelMinimized", isMinimized);
     });
