@@ -266,8 +266,13 @@ async function main(): Promise<void> {
   const stopBtn = panel.getElement().querySelector('[data-stop-btn]') as HTMLElement;
   if (stopBtn) {
     stopBtn.addEventListener('click', () => {
-      orchestrator?.stop();
-      orchestrator = null;
+      if (orchestrator) {
+        orchestrator.stop();
+        orchestrator = null;
+      } else {
+        panel.setState(PanelState.IDLE);
+        panel.updateStatus("已取消");
+      }
     });
   }
 }

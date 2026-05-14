@@ -29,12 +29,6 @@ export function createConfigForm(
 ): ConfigFormAPI {
   let internalConfig = { ...config };
 
-  function formatDatetime(ms: number): string {
-    const d = new Date(ms);
-    const pad = (n: number, len = 2) => String(n).padStart(len, "0");
-    return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}.${pad(d.getMilliseconds(), 3)}`;
-  }
-
   // SKU input
   const skuLabel = document.createElement("label");
   skuLabel.textContent = "目标SKU";
@@ -75,18 +69,49 @@ export function createConfigForm(
   timeLabel.style.color = "rgba(255,255,255,0.6)";
   timeLabel.style.marginBottom = "4px";
 
+  const timeRow = document.createElement("div");
+  timeRow.style.cssText = "display:flex;gap:8px;margin-bottom:4px";
+
   const timeInput = document.createElement("input");
   timeInput.setAttribute("data-config-time", "true");
-  timeInput.type = "text";
-  timeInput.value = formatDatetime(config.targetTime);
-  timeInput.placeholder = "YYYY-MM-DD HH:MM:SS.sss";
-  timeInput.style.cssText = "background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:6px;padding:8px 12px;color:#fff;font-size:14px;width:100%;height:36px;margin-bottom:12px;font-family:Consolas,monospace";
+  timeInput.type = "datetime-local";
+  timeInput.step = "1";
+  const d = new Date(config.targetTime);
+  timeInput.value = d.getFullYear() + "-" +
+    String(d.getMonth()+1).padStart(2,"0") + "-" +
+    String(d.getDate()).padStart(2,"0") + "T" +
+    String(d.getHours()).padStart(2,"0") + ":" +
+    String(d.getMinutes()).padStart(2,"0") + ":" +
+    String(d.getSeconds()).padStart(2,"0");
+  timeInput.style.cssText = "background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:6px;padding:8px 12px;color:#fff;font-size:14px;flex:1;height:36px;color-scheme:dark";
+  timeRow.appendChild(timeInput);
+
+  // Quick-set buttons
+  function addQuickBtn(text: string, offsetMs: number): void {
+    const btn = document.createElement("button");
+    btn.textContent = text;
+    btn.style.cssText = "background:rgba(0,212,255,0.1);border:1px solid rgba(0,212,255,0.3);border-radius:6px;padding:8px 10px;color:#00d4ff;font-size:12px;cursor:pointer;white-space:nowrap;height:36px";
+    btn.addEventListener("click", (e) => {
+      e.preventDefault();
+      const newTime = new Date(Date.now() + offsetMs);
+      timeInput.value = newTime.getFullYear() + "-" +
+        String(newTime.getMonth()+1).padStart(2,"0") + "-" +
+        String(newTime.getDate()).padStart(2,"0") + "T" +
+        String(newTime.getHours()).padStart(2,"0") + ":" +
+        String(newTime.getMinutes()).padStart(2,"0") + ":" +
+        String(newTime.getSeconds()).padStart(2,"0");
+      timeInput.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    timeRow.appendChild(btn);
+  }
+  addQuickBtn("+1分", 60000);
+  addQuickBtn("+5分", 300000);
+  addQuickBtn("+30分", 1800000);
 
   // Auto-save on input change (debounced 300ms)
   function scheduleSave(): void {
     if (debounceTimer) clearTimeout(debounceTimer);
     debounceTimer = setTimeout(() => {
-      // Update internal config from inputs
       internalConfig.sku = skuInput.value.trim();
       internalConfig.quantity = parseInt(qtyInput.value, 10) || 1;
       const parsed = new Date(timeInput.value).getTime();
@@ -100,21 +125,14 @@ export function createConfigForm(
   skuInput.addEventListener("input", scheduleSave);
   qtyInput.addEventListener("input", scheduleSave);
   timeInput.addEventListener("input", scheduleSave);
-
-  // Re-format datetime on blur
-  timeInput.addEventListener("blur", () => {
-    const parsed = new Date(timeInput.value).getTime();
-    if (!isNaN(parsed) && parsed > Date.now()) {
-      timeInput.value = formatDatetime(parsed);
-    }
-  });
+  timeInput.addEventListener("change", scheduleSave);
 
   container.appendChild(skuLabel);
   container.appendChild(skuInput);
   container.appendChild(qtyLabel);
   container.appendChild(qtyInput);
   container.appendChild(timeLabel);
-  container.appendChild(timeInput);
+  container.appendChild(timeRow);
 
   return {
     getConfig(): SnipeConfig {
@@ -125,7 +143,13 @@ export function createConfigForm(
       internalConfig = { ...c };
       skuInput.value = c.sku;
       qtyInput.value = String(c.quantity);
-      timeInput.value = formatDatetime(c.targetTime);
+      const nd = new Date(c.targetTime);
+      timeInput.value = nd.getFullYear() + "-" +
+        String(nd.getMonth()+1).padStart(2,"0") + "-" +
+        String(nd.getDate()).padStart(2,"0") + "T" +
+        String(nd.getHours()).padStart(2,"0") + ":" +
+        String(nd.getMinutes()).padStart(2,"0") + ":" +
+        String(nd.getSeconds()).padStart(2,"0");
     },
 
     validate(): ConfigFormErrors | null {
