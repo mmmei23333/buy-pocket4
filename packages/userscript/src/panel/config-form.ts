@@ -37,7 +37,7 @@ export function createConfigForm(
 
   // SKU input
   const skuLabel = document.createElement("label");
-  skuLabel.textContent = "Target SKU";
+  skuLabel.textContent = "目标SKU";
   skuLabel.style.display = "block";
   skuLabel.style.fontSize = "12px";
   skuLabel.style.color = "rgba(255,255,255,0.6)";
@@ -47,12 +47,12 @@ export function createConfigForm(
   skuInput.setAttribute("data-config-sku", "true");
   skuInput.type = "text";
   skuInput.value = config.sku;
-  skuInput.placeholder = "Auto-detect or manual input";
+  skuInput.placeholder = "自动检测或手动输入";
   skuInput.style.cssText = "background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:6px;padding:8px 12px;color:#fff;font-size:14px;width:100%;height:36px;margin-bottom:12px";
 
   // Quantity input
   const qtyLabel = document.createElement("label");
-  qtyLabel.textContent = "Quantity (1-99)";
+  qtyLabel.textContent = "数量 (1-99)";
   qtyLabel.style.display = "block";
   qtyLabel.style.fontSize = "12px";
   qtyLabel.style.color = "rgba(255,255,255,0.6)";
@@ -69,7 +69,7 @@ export function createConfigForm(
 
   // Datetime input
   const timeLabel = document.createElement("label");
-  timeLabel.textContent = "Snipe Time";
+  timeLabel.textContent = "抢购时间";
   timeLabel.style.display = "block";
   timeLabel.style.fontSize = "12px";
   timeLabel.style.color = "rgba(255,255,255,0.6)";
@@ -134,9 +134,9 @@ export function createConfigForm(
       const qty = parseInt(qtyInput.value, 10);
       const timeVal = new Date(timeInput.value).getTime();
 
-      if (!sku) errors.sku = "SKU cannot be empty";
-      if (isNaN(qty) || qty < 1 || qty > 99) errors.quantity = "Quantity must be 1-99";
-      if (isNaN(timeVal) || timeVal <= Date.now() + 5000) errors.targetTime = "Time must be at least 5 seconds in the future";
+      if (!sku) errors.sku = "SKU不能为空";
+      if (isNaN(qty) || qty < 1 || qty > 99) errors.quantity = "数量需在1-99之间";
+      if (isNaN(timeVal) || timeVal <= Date.now() + 5000) errors.targetTime = "时间必须晚于现在至少5秒";
 
       return Object.keys(errors).length > 0 ? errors : null;
     },

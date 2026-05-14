@@ -171,7 +171,7 @@ async function main(): Promise<void> {
     ) as HTMLElement;
     if (targetTimeEl) {
       const d = new Date(config.targetTime);
-      targetTimeEl.textContent = "target: " + d.toISOString().replace("T", " ").slice(0, 23);
+      targetTimeEl.textContent = "目标: " + d.toISOString().replace("T", " ").slice(0, 23);
     }
 
     orchestrator = createOrch(config);
@@ -187,9 +187,9 @@ async function main(): Promise<void> {
         ) as HTMLElement;
         if (syncLabelEl) {
           const labels: Record<string, string> = {
-            healthy: "Synced",
-            degraded: "Sync delayed",
-            failed: "Sync failed, using local clock",
+            healthy: "已同步",
+            degraded: "同步延迟",
+            failed: "同步失败，使用本地时钟",
           };
           syncLabelEl.textContent = labels[label] ?? label;
         }
@@ -245,7 +245,7 @@ async function main(): Promise<void> {
     const syncState = timeSync.getLastSyncState();
     const offset = syncState?.localOffset ?? 0;
     countdown.start(config.targetTime, offset, () => {
-      panel.updateCountdown("Sniping...", "critical");
+      panel.updateCountdown("正在抢购...", "critical");
       panel.setState(PanelState.SNIPING);
       preflight.destroy();
       orchestrator?.start(config);
@@ -256,9 +256,9 @@ async function main(): Promise<void> {
   }
 
   function validateConfig(c: SnipeConfig): string | null {
-    if (!c.sku) return "SKU required";
-    if (c.quantity < 1 || c.quantity > 99) return "Invalid quantity";
-    if (c.targetTime <= Date.now()) return "Time in past";
+    if (!c.sku) return "SKU必填";
+    if (c.quantity < 1 || c.quantity > 99) return "数量无效";
+    if (c.targetTime <= Date.now()) return "时间已过期";
     return null;
   }
 

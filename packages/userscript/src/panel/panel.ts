@@ -31,8 +31,8 @@ export function createPanelDOM(): HTMLElement {
     background: "rgba(26, 26, 46, 0.92)", backdropFilter: "blur(12px)",
     borderRadius: "12px", border: "1px solid rgba(0, 212, 255, 0.3)",
     boxShadow: "0 8px 32px rgba(0,0,0,0.4), 0 0 20px rgba(0,212,255,0.15)",
-    zIndex: "2147483647", overflow: "hidden",
-    transition: "max-height 250ms ease-in-out", maxHeight: "300px",
+    zIndex: "2147483647", overflowX: "hidden", overflowY: "auto",
+    transition: "max-height 250ms ease-in-out", maxHeight: "420px",
     fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
     color: "#ffffff",
   });
@@ -167,6 +167,7 @@ export async function initPanel(
       if (isMinimized) {
         panel.style.maxHeight = "48px";
         panel.style.width = "48px";
+        panel.style.overflowY = "hidden";
         panel.style.borderRadius = "50%";
         minimizeHeader.style.padding = "0";
         minimizeHeader.style.justifyContent = "center";
@@ -175,7 +176,8 @@ export async function initPanel(
         if (headerTitle) headerTitle.style.display = "none";
         minimizeBtn.innerHTML = EXPAND_ICON;
       } else {
-        panel.style.maxHeight = "300px";
+        panel.style.maxHeight = "420px";
+        panel.style.overflowY = "auto";
         panel.style.width = "380px";
         panel.style.borderRadius = "12px";
         minimizeHeader.style.padding = "";
