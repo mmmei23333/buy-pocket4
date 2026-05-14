@@ -113,19 +113,23 @@ export function createApp(): Express {
   return app;
 }
 
-// Eager startup refresh (D-06)
+// Eager startup refresh (D-06) with timeout: don't block server startup
 async function eagerRefresh(): Promise<void> {
-  await refreshCache();
+  await Promise.race([
+    refreshCache(),
+    new Promise<void>((resolve) => setTimeout(resolve, 8000)),
+  ]);
 }
 
 // Start server if this is the main module
 const PORT = Number(process.env.PORT) || 3333;
 
 if (process.env.VITEST === undefined) {
-  eagerRefresh().then(() => {
+  eagerRefresh().finally(() => {
     const app = createApp();
     const server = app.listen(PORT, () => {
-      // SAFE-05: no logging -- stateless server
+      console.log(`[time-server] listening on http://localhost:${PORT}`);
+      console.log(`[time-server] endpoints: GET /api/time, GET /api/sync`);
     });
 
     // Periodic background refresh (D-06)
