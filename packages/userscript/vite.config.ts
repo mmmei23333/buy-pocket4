@@ -6,11 +6,11 @@ export default defineConfig({
     monkey({
       entry: "src/main.ts",
       userscript: {
-        name: "抢购助手",
+        name: "Taobao Snipe Helper",
         namespace: "taobao-snipe",
         version: "0.1.0",
-        description: "淘宝抢购助手 - 自动购物车结算",
-        match: ["https://cart.taobao.com/*", "https://buy.taobao.com/*"],
+        description: "Taobao auto-purchase sniper",
+        match: ["https://cart.taobao.com/*", "https://buy.taobao.com/*", "https://cashier.alipay.com/*", "https://excashier.alipay.com/*"],
         "run-at": "document-start",
         grant: [
           "GM_setValue",

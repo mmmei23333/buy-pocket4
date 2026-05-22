@@ -7,8 +7,10 @@
  */
 
 /** V8-specific Error constructor with optional captureStackTrace (Node.js / Chrome). */
+type StackTraceConstructor = abstract new (...args: never[]) => unknown;
+
 type ErrCtor = ErrorConstructor & {
-  captureStackTrace?(target: object, constructorOpt?: Function): void;
+  captureStackTrace?(target: object, constructorOpt?: StackTraceConstructor): void;
 };
 
 /**
@@ -34,7 +36,7 @@ export class SnipeError extends Error {
     // Preserve the stack trace for the originating error class (V8 only).
     const Err = Error as ErrCtor;
     if (Err.captureStackTrace) {
-      Err.captureStackTrace(this, this.constructor);
+      Err.captureStackTrace(this, this.constructor as StackTraceConstructor);
     }
   }
 }

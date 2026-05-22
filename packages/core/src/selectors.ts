@@ -53,6 +53,22 @@ export interface SelectorResolution {
  * }
  * ```
  */
+const HAS_TEXT_RE = /^(.+?):has-text\(["'](.+?)["']\)$/;
+
+function resolveByText(
+  root: Document | Element,
+  prefix: string,
+  text: string,
+): Element | null {
+  const candidates = root.querySelectorAll(prefix || "*");
+  for (let i = 0; i < candidates.length; i++) {
+    if (candidates[i].textContent?.includes(text)) {
+      return candidates[i];
+    }
+  }
+  return null;
+}
+
 export function resolveSelector(
   entry: SelectorEntry,
   root?: Document | Element,
@@ -67,9 +83,20 @@ export function resolveSelector(
 
   for (let i = 0; i < entry.fallbacks.length && i < levelMap.length; i++) {
     const selector = entry.fallbacks[i];
+    const level = levelMap[i];
+
+    const m = selector.match(HAS_TEXT_RE);
+    if (m) {
+      const element = resolveByText(scope, m[1], m[2]);
+      if (element) {
+        return { element, selector, level };
+      }
+      continue;
+    }
+
     const element = scope.querySelector(selector);
     if (element) {
-      return { element, selector, level: levelMap[i] };
+      return { element, selector, level };
     }
   }
 

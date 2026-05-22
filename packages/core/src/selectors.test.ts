@@ -101,6 +101,35 @@ describe("resolveSelector", () => {
     expect(detachedResult).toBeNull();
   });
 
+  it("matches :has-text() pseudo-class via text content", () => {
+    document.body.innerHTML = '<label><span>花呗</span></label>';
+
+    const entry = makeEntry("huabei", "Huabei method", [
+      '[data-spm*="huabei"]',
+      'label:has-text("花呗")',
+      '[class*="huabei"]',
+    ]);
+
+    const result = resolveSelector(entry);
+    expect(result).not.toBeNull();
+    expect(result!.selector).toBe('label:has-text("花呗")');
+    expect(result!.level).toBe(SelectorLevel.TEXT_CONTENT);
+    expect(result!.element.tagName).toBe("LABEL");
+  });
+
+  it("skips :has-text() when text not present", () => {
+    document.body.innerHTML = '<label><span>余额宝</span></label>';
+
+    const entry = makeEntry("huabei", "Huabei method", [
+      'label:has-text("花呗")',
+      '[class*="yuebao"]',
+    ]);
+
+    const result = resolveSelector(entry);
+    // No match for "花呗" text, and no element with class yuebao
+    expect(result).toBeNull();
+  });
+
   it("returns the first match (highest priority)", () => {
     // Both data-attr and class match different elements.
     // Higher priority should win.

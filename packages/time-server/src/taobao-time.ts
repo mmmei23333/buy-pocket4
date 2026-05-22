@@ -27,7 +27,7 @@ export async function fetchTaobaoTime(): Promise<TaobaoTimeResult> {
     if (error instanceof Error && error.message.includes("Taobao timestamp API")) {
       throw error;
     }
-    throw new Error("Taobao timestamp API unreachable");
+    throw new Error("Taobao timestamp API unreachable", { cause: error });
   }
 }
 

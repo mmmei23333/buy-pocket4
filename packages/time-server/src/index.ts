@@ -13,6 +13,7 @@ export interface TimeResponse {
   unix: number;
   iso: string;
   precision: number;
+  source: "taobao" | "local";
 }
 
 export interface SyncResponse {
@@ -25,6 +26,9 @@ export interface SyncResponse {
 export interface ErrorResponse {
   error: string;
   message: string;
+  source: "local";
+  unix: number;
+  iso: string;
 }
 
 async function refreshCache(): Promise<void> {
@@ -33,12 +37,10 @@ async function refreshCache(): Promise<void> {
       fetchTaobaoTime(),
       getNtpOffset(),
     ]);
-
     const cached: CachedTime = { taobaoTime, ntpOffset };
     cache.set(cached);
   } catch {
-    // Eager refresh failures are silent -- serve error on request
-    // SAFE-05: no logging
+    // Silent -- fallback on request
   }
 }
 
@@ -49,13 +51,23 @@ function computeTime(entry: { value: CachedTime }): TimeResponse {
     unix: compensatedMs,
     iso: new Date(compensatedMs).toISOString(),
     precision: value.ntpOffset.precisionMs,
+    source: "taobao",
+  };
+}
+
+function localTimeResponse(): TimeResponse {
+  const now = Date.now();
+  return {
+    unix: now,
+    iso: new Date(now).toISOString(),
+    precision: 50,
+    source: "local",
   };
 }
 
 export function createApp(): Express {
   const app = express();
 
-  // Rate limiting: 60 req/min per IP (D-08)
   const limiter = rateLimit({
     windowMs: 60000,
     max: 60,
@@ -65,17 +77,41 @@ export function createApp(): Express {
 
   app.use(limiter);
 
-  // GET /api/time -- compensated Taobao server time (D-05)
+  // Root page
+  app.get("/", (_req: Request, res: Response) => {
+    res.type("html").send(`<!DOCTYPE html>
+<html lang="zh">
+<head><meta charset="UTF-8"><title>Taobao Snipe - Time Server</title>
+<style>
+  body { font-family: -apple-system, sans-serif; max-width: 600px; margin: 60px auto; padding: 20px; background: #111; color: #eee; }
+  h1 { color: #0ea5e9; } h2 { color: #94a3b8; font-size: 14px; }
+  .endpoint { background: #1e293b; padding: 12px; margin: 8px 0; border-radius: 6px; font-family: monospace; }
+  .method { color: #2ed573; } .path { color: #f8fafc; }
+  pre { background: #0f172a; padding: 12px; border-radius: 6px; overflow-x: auto; }
+</style></head>
+<body>
+  <h1>Taobao Snipe Helper</h1>
+  <h2>Time Synchronization Server v0.1</h2>
+  <div class="endpoint"><span class="method">GET</span> <span class="path">/api/time</span> - Compensated time with precision</div>
+  <div class="endpoint"><span class="method">GET</span> <span class="path">/api/sync</span> - NTP-style round-trip timestamps</div>
+  <pre id="result">loading...</pre>
+  <script>
+    fetch('/api/time').then(r=>r.json()).then(d=>{
+      document.getElementById('result').textContent = JSON.stringify(d, null, 2);
+    }).catch(e=>{ document.getElementById('result').textContent = 'Error: ' + e });
+  </script>
+</body></html>`);
+  });
+
+  // GET /api/time
   app.get("/api/time", async (_req: Request, res: Response) => {
     try {
-      // Check fresh cache first
       const cached = cache.get();
       if (cached) {
         res.json(computeTime(cached));
         return;
       }
 
-      // Cold start or cache expired -- fetch both sources
       const [taobaoTime, ntpOffset] = await Promise.all([
         fetchTaobaoTime(),
         getNtpOffset(),
@@ -83,39 +119,27 @@ export function createApp(): Express {
 
       const newEntry: CachedTime = { taobaoTime, ntpOffset };
       cache.set(newEntry);
-
       res.json(computeTime({ value: newEntry }));
     } catch {
-      // Degraded fallback: use local time if Taobao/NTP unreachable
-      const fallback: CachedTime = {
-        taobaoTime: { unix: Date.now(), raw: String(Date.now()) },
-        ntpOffset: { offsetMs: 0, precisionMs: 999 },
-      };
-      cache.set(fallback);
-      const entry = cache.get()!;
-      res.json(computeTime(entry));
+      // Fallback: return local time when Taobao/NTP unavailable
+      const local = localTimeResponse();
+      res.json(local);
     }
   });
 
-  // GET /api/sync -- NTP-style round-trip timestamps (D-06)
+  // GET /api/sync
   app.get("/api/sync", (_req: Request, res: Response) => {
     const t1 = Date.now();
     const cached = cache.get();
     const t2 = cached ? computeTime(cached).unix : Date.now();
     const t3 = Date.now();
 
-    res.json({
-      t1,
-      t2,
-      t3,
-      t4: null,
-    } satisfies SyncResponse);
+    res.json({ t1, t2, t3, t4: null } satisfies SyncResponse);
   });
 
   return app;
 }
 
-// Eager startup refresh (D-06) with timeout: don't block server startup
 async function eagerRefresh(): Promise<void> {
   await Promise.race([
     refreshCache(),
@@ -123,22 +147,16 @@ async function eagerRefresh(): Promise<void> {
   ]);
 }
 
-// Start server if this is the main module
 const PORT = Number(process.env.PORT) || 3333;
 
 if (process.env.VITEST === undefined) {
   eagerRefresh().finally(() => {
     const app = createApp();
-    const server = app.listen(PORT, () => {
+    app.listen(PORT, () => {
       console.log(`[time-server] listening on http://localhost:${PORT}`);
-      console.log(`[time-server] endpoints: GET /api/time, GET /api/sync`);
     });
-
-    // Periodic background refresh (D-06)
     setInterval(() => {
-      refreshCache().catch(() => {
-        // Silent -- SAFE-05
-      });
+      refreshCache().catch(() => {});
     }, REFRESH_INTERVAL_MS);
   });
 }

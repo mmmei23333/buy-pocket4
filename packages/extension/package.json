@@ -3,12 +3,19 @@
   "version": "0.1.0",
   "type": "module",
   "private": true,
+  "scripts": {
+    "build": "vite build",
+    "package": "pnpm build && node scripts/package-zip.mjs",
+    "test": "vitest run"
+  },
   "dependencies": {
-    "@taobao-snipe/core": "workspace:*"
+    "@taobao-snipe/core": "workspace:*",
+    "@taobao-snipe/runtime": "workspace:*"
   },
   "devDependencies": {
     "vite": "^8.0.12",
     "@crxjs/vite-plugin": "^2.4.0",
+    "vitest": "^4.1.6",
     "typescript": "^6.0.3",
     "chrome-types": "^0.1.0"
   }

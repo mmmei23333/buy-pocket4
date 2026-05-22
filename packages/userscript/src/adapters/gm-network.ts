@@ -5,6 +5,7 @@ declare function GM_xmlhttpRequest(details: {
   url: string;
   headers?: Record<string, string>;
   data?: string;
+  timeout?: number;
   onload?: (response: {
     status: number;
     responseText: string;
@@ -13,6 +14,7 @@ declare function GM_xmlhttpRequest(details: {
     finalUrl: string;
   }) => void;
   onerror?: (err: Error) => void;
+  ontimeout?: () => void;
 }): { abort: () => void };
 
 export class GMNetworkAdapter implements INetwork {
@@ -23,6 +25,7 @@ export class GMNetworkAdapter implements INetwork {
         url,
         headers: options?.headers as Record<string, string> | undefined,
         data: options?.body as string | undefined,
+        timeout: 5000,
         onload: (resp) => {
           const headers = new Headers();
           if (resp.responseHeaders) {
@@ -43,6 +46,7 @@ export class GMNetworkAdapter implements INetwork {
           );
         },
         onerror: (err) => reject(err),
+        ontimeout: () => reject(new Error("Request timeout")),
       });
     });
   }

@@ -8,7 +8,8 @@
     "build": "vite build"
   },
   "dependencies": {
-    "@taobao-snipe/core": "workspace:*"
+    "@taobao-snipe/core": "workspace:*",
+    "@taobao-snipe/runtime": "workspace:*"
   },
   "devDependencies": {
     "jsdom": "^26.1.0",

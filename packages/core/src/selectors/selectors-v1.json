@@ -1,86 +1,122 @@
 {
   "version": "v1",
-  "generatedAt": "2026-05-13",
-  "description": "Live Taobao DOM selectors for cart (cart.taobao.com) and order confirmation (buy.taobao.com) pages. Each selector has 3-4 fallbacks in DATA_ATTR -> TEXT_CONTENT -> PARTIAL_CLASS priority order per D-11.",
+  "generatedAt": "2026-05-15",
+  "description": "Live Taobao DOM selectors for cart, order confirmation, and payment pages. Updated with proven selectors from community reference scripts.",
   "pages": {
     "cart": {
       "checkoutButton": {
         "name": "checkoutButton",
-        "description": "结算按钮 - 跳转到 buy.taobao.com 的结算按钮",
+        "description": "Checkout button (结算)",
         "fallbacks": [
-          "[data-spm=\"checkout\"]",
-          "a[href*=\"buy.taobao.com\"]:not([class*=\"disabled\"])",
-          "[class*=\"J_Go\"]"
+          "#J_Go",
+          "a.go-btn",
+          "a[href*=\"buy.taobao.com\"]",
+          "[class*=\"go-btn\"]",
+          "a[data-spm=\"checkout\"]"
+        ]
+      },
+      "selectAllCheckbox": {
+        "name": "selectAllCheckbox",
+        "description": "Select all checkbox container",
+        "fallbacks": [
+          "#J_SelectAll1",
+          "[data-spm=\"selectAll\"]",
+          "[class*=\"select-all\"]"
         ]
       },
       "itemRow": {
         "name": "itemRow",
-        "description": "购物车商品行容器",
+        "description": "Cart item row container",
         "fallbacks": [
+          "#J_OrderList .item",
+          "#J_CheckoutList .item",
+          ".cart-table-body .cart-item",
+          ".cart-table tr.item",
           "[data-spm=\"item\"]",
-          "tr[data-item]",
-          "[class*=\"J_Item\"]"
+          "div[data-id]"
         ]
       },
       "itemCheckbox": {
         "name": "itemCheckbox",
-        "description": "购物车商品选择复选框",
+        "description": "Item selection checkbox input",
         "fallbacks": [
-          "input[type=\"checkbox\"][name*=\"select\"]",
-          "input[data-spm*=\"select\"]",
-          "[class*=\"J_CheckBox\"]"
+          "input[type=\"checkbox\"]",
+          ".J_Checkbox input[type=\"checkbox\"]",
+          "[data-spm*=\"checkbox\"] input",
+          "input[name*=\"select\"]",
+          "[class*=\"J_CheckBox\"] input"
         ]
       },
       "itemSku": {
         "name": "itemSku",
-        "description": "商品SKU标识文本",
+        "description": "SKU label text element",
         "fallbacks": [
+          ".sku-text",
+          ".item-sku",
           "[data-spm*=\"sku\"]",
-          "p[class*=\"sku\"]",
-          "[class*=\"J_SKU\"]"
+          "[class*=\"sku\"]",
+          ".J_SKU"
         ]
       },
       "itemTitle": {
         "name": "itemTitle",
-        "description": "商品标题链接",
+        "description": "Item title/link",
         "fallbacks": [
+          ".item-title a",
+          ".title a[title]",
           "a[title][href*=\"item.taobao.com\"]",
-          "[data-spm*=\"title\"]",
-          "[class*=\"J_Title\"]"
+          "[data-spm*=\"title\"] a",
+          "[class*=\"J_Title\"] a"
         ]
       },
       "itemPrice": {
         "name": "itemPrice",
-        "description": "商品单价文本",
+        "description": "Item price element",
         "fallbacks": [
+          ".price",
+          ".item-price",
           "[data-spm*=\"price\"]",
-          "[class*=\"price\"]:not([class*=\"total\"])",
-          "[class*=\"J_Price\"]"
+          ".J_Price",
+          "[class*=\"price\"]:not([class*=\"total\"])"
         ]
       },
       "nextPageButton": {
         "name": "nextPageButton",
-        "description": "购物车翻页按钮",
+        "description": "Multi-page cart next page button",
         "fallbacks": [
-          "[data-spm*=\"page\"]",
-          "[class*=\"next\"]:not([class*=\"disabled\"])",
-          "[class*=\"J_PageNext\"]"
+          "[class*=\"pagination\"] .next",
+          "[data-spm=\"next\"]",
+          "[class*=\"J_Page\"]"
         ]
       }
     },
     "orderConfirm": {
       "submitOrder": {
         "name": "submitOrder",
-        "description": "提交订单按钮",
+        "description": "Submit order button (提交订单)",
         "fallbacks": [
-          "[data-spm=\"submit\"]",
-          "[id*=\"submit\"]",
-          "[class*=\"J_Submit\"]"
+          ".go-btn",
+          "#J_Go",
+          "a.go-btn",
+          "input[type=\"submit\"]",
+          "button[type=\"submit\"]",
+          "a[href*=\"alipay\"]",
+          "[data-spm=\"submitOrder\"]"
+        ]
+      },
+      "agreementCheckbox": {
+        "name": "agreementCheckbox",
+        "description": "Agree to terms checkbox",
+        "fallbacks": [
+          "#J_CheckAgreement",
+          ".J_CheckAgreement",
+          "[class*=\"agreement\"] input[type=\"checkbox\"]",
+          "input[name*=\"agreement\"]"
         ]
       },
       "addressConfirm": {
         "name": "addressConfirm",
-        "description": "收货地址确认区域",
+        "description": "Shipping address section",
         "fallbacks": [
           "[data-spm*=\"address\"]",
           "[class*=\"address-confirm\"]",
@@ -89,7 +125,7 @@
       },
       "orderSummary": {
         "name": "orderSummary",
-        "description": "订单金额汇总区域",
+        "description": "Order total summary",
         "fallbacks": [
           "[data-spm*=\"price\"]",
           "[data-spm*=\"total\"]",
@@ -98,7 +134,7 @@
       },
       "payButton": {
         "name": "payButton",
-        "description": "支付按钮 - 订单成功页跳转支付",
+        "description": "Go to payment button",
         "fallbacks": [
           "[data-spm=\"pay\"]",
           "[class*=\"pay-btn\"]",
@@ -106,6 +142,81 @@
         ]
       }
     },
-    "payment": {}
+    "payment": {
+      "payConfirm": {
+        "name": "payConfirm",
+        "description": "Payment confirm button",
+        "fallbacks": [
+          "[data-spm=\"pay_confirm\"]",
+          "button[class*=\"pay\"]:not([class*=\"cancel\"])",
+          "[class*=\"J_PayConfirm\"]"
+        ]
+      },
+      "paymentPassword": {
+        "name": "paymentPassword",
+        "description": "Payment password input",
+        "fallbacks": [
+          "[data-spm=\"pay_password\"]",
+          "input[type=\"password\"]",
+          "[class*=\"J_Password\"]"
+        ]
+      },
+      "paymentQrCode": {
+        "name": "paymentQrCode",
+        "description": "Payment QR code",
+        "fallbacks": [
+          "[data-spm=\"pay_qrcode\"]",
+          "img[src*=\"qr\"]",
+          "[class*=\"J_QRCode\"]"
+        ]
+      },
+      "paymentMethodHuabei": {
+        "name": "paymentMethodHuabei",
+        "description": "Huabei payment method",
+        "fallbacks": [
+          "[data-spm*=\"huabei\"]",
+          "[class*=\"huabei\"]",
+          "label:has-text(\"花呗\")"
+        ]
+      },
+      "paymentMethodYuebao": {
+        "name": "paymentMethodYuebao",
+        "description": "Yuebao payment method",
+        "fallbacks": [
+          "[data-spm*=\"yuebao\"]",
+          "[class*=\"yuebao\"]",
+          "label:has-text(\"余额宝\")"
+        ]
+      },
+      "paymentMethodBalance": {
+        "name": "paymentMethodBalance",
+        "description": "Balance payment method",
+        "fallbacks": [
+          "[data-spm*=\"balance\"]",
+          "[class*=\"balance\"]",
+          "label:has-text(\"余额\")"
+        ]
+      },
+      "paymentSuccess": {
+        "name": "paymentSuccess",
+        "description": "Payment success indicator",
+        "fallbacks": [
+          "[data-spm=\"pay_success\"]",
+          "[class*=\"pay-success\"]",
+          "[class*=\"J_Success\"]",
+          "div:has-text(\"支付成功\")"
+        ]
+      },
+      "paymentFailed": {
+        "name": "paymentFailed",
+        "description": "Payment failed indicator",
+        "fallbacks": [
+          "[data-spm=\"pay_failed\"]",
+          "[class*=\"pay-fail\"]",
+          "[class*=\"J_Fail\"]",
+          "div:has-text(\"支付失败\")"
+        ]
+      }
+    }
   }
 }

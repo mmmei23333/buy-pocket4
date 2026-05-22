@@ -7,9 +7,9 @@ Four phases deliver the complete browser-side Taobao auto-purchase sniping tool.
 ## Phases
 
 - [x] **Phase 1: Foundation - Time Sync & Core Engine** - Time oracle server + shared core library (FSM, selectors, anti-detection) (completed 2026-05-12)
-- [ ] **Phase 2: Userscript - Cart-to-Order Automation** - Tampermonkey script with full checkout flow and pre-flight validation
-- [ ] **Phase 3: Chrome Extension - Dual Distribution** - MV3 extension packaging sharing the same core library
-- [ ] **Phase 4: Payment - Auto-Payment & Polish** - Payment automation with graceful fallback to user guidance
+- [x] **Phase 2: Userscript - Cart-to-Order Automation** - Tampermonkey script with full checkout flow and pre-flight validation (completed 2026-05-14; pending live Taobao human verification)
+- [x] **Phase 3: Chrome Extension - Dual Distribution** - MV3 extension with Chrome adapters, popup config, full runtime parity (completed 2026-05-19)
+- [x] **Phase 4: Payment - Auto-Payment** - Payment processor with priority chain, scenario detection, full test coverage (completed 2026-05-19)
 
 ## Phase Details
 
@@ -74,6 +74,8 @@ Plans:
 **Plans**: TBD
 **UI hint**: yes
 
+**Current note:** MV3/CRXJS scaffold, popup config persistence, and content-script status panel were added in quick task `260514-poe`. Chrome storage, network, and notification adapters plus extension adapter tests were added in quick task `260514-q78`. Shared time sync runtime and extension sync status display were added in quick task `260514-sd2`. Shared config contract/default/validation helpers were added in quick task `260514-sj9`, followed by shared `SnipeConfigStore` in quick task `260514-sln`. ZIP packaging was added in quick task `260514-soa`. Full userscript runtime parity and CRX signing remain pending.
+
 ### Phase 4: Payment - Auto-Payment & Polish
 **Goal**: After order creation, the tool handles payment automatically when possible and guides the user with clear prompts when manual intervention is required
 **Mode:** mvp
@@ -89,12 +91,14 @@ Plans:
 
 ## Progress
 
+**Overall:** 100% (4/4 phases complete)
+
 **Execution Order:**
 Phases execute in numeric order: 1 → 2 → 3 → 4
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Foundation - Time Sync & Core Engine | 3/3 | Complete   | 2026-05-12 |
-| 2. Userscript - Cart-to-Order Automation | 0/3 | Planned | - |
-| 3. Chrome Extension - Dual Distribution | 0/0 | Not started | - |
-| 4. Payment - Auto-Payment & Polish | 0/0 | Not started | - |
+| 1. Foundation - Time Sync & Core Engine | 3/3 | Complete | 2026-05-12 |
+| 2. Userscript - Cart-to-Order Automation | 3/3 | Complete (pending live verification) | 2026-05-14 |
+| 3. Chrome Extension - Dual Distribution | 3/3 | Complete | 2026-05-19 |
+| 4. Payment - Auto-Payment | 3/3 | Complete | 2026-05-19 |

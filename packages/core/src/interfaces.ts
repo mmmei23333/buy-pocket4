@@ -20,7 +20,7 @@
  */
 export interface IStorage<T = unknown> {
   /** Retrieve a value by key. Returns null if key does not exist. */
-  get(key: string): Promise<T | null>;
+  get<R = T>(key: string): Promise<R | null>;
 
   /** Persist a value under the given key. */
   set(key: string, value: T): Promise<void>;

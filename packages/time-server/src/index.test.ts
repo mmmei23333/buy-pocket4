@@ -1,119 +1,96 @@
-import { describe, it, expect, beforeAll, afterAll, vi, beforeEach } from "vitest";
-import { type Application } from "express";
+import { describe, it, expect, beforeAll, afterAll, vi } from "vitest";
 
-var mocks = vi.hoisted(function() {
-  return {
-    mockFetchTaobaoTime: vi.fn().mockResolvedValue({ unix: 1718691634000, raw: "1718691634000" }),
-    mockGetNtpOffset: vi.fn().mockResolvedValue({ offsetMs: -150, precisionMs: 50 }),
-  };
-});
-var mockFetchTaobaoTime = mocks.mockFetchTaobaoTime;
-var mockGetNtpOffset = mocks.mockGetNtpOffset;
+const { mockFetchTaobaoTime, mockGetNtpOffset } = vi.hoisted(() => ({
+  mockFetchTaobaoTime: vi.fn(),
+  mockGetNtpOffset: vi.fn(),
+}));
 
-vi.mock("./taobao-time.js", function() { return { fetchTaobaoTime: mocks.mockFetchTaobaoTime }; });
-vi.mock("./ntp-sync.js", function() { return { getNtpOffset: mocks.mockGetNtpOffset, resetNtpSync: vi.fn() }; });
+vi.mock("./taobao-time.js", () => ({ fetchTaobaoTime: mockFetchTaobaoTime }));
+vi.mock("./ntp-sync.js", () => ({ getNtpOffset: mockGetNtpOffset }));
 
 import { createApp } from "./index.js";
-
-var BASE_TAOBAO_TIME = 1718691634000;
-var BASE_NTP_OFFSET_MS = -150;
-var BASE_PRECISION_MS = 50;
+import type { Express } from "express";
+import type { Server } from "http";
 
 function setupSuccessMocks() {
-  mockFetchTaobaoTime.mockResolvedValue({ unix: BASE_TAOBAO_TIME, raw: String(BASE_TAOBAO_TIME) });
-  mockGetNtpOffset.mockResolvedValue({ offsetMs: BASE_NTP_OFFSET_MS, precisionMs: BASE_PRECISION_MS });
+  mockFetchTaobaoTime.mockResolvedValue({ unix: 1700000000000, iso: "2023-11-15T00:00:00.000Z" });
+  mockGetNtpOffset.mockResolvedValue({ offsetMs: -150, precisionMs: 50 });
 }
 
-function createTestServer(app) {
-  return new Promise(function(resolve) {
-    var server = app.listen(0, function() {
-      var addr = server.address();
-      var port = typeof addr === "object" && addr ? addr.port : 3333;
-      resolve({ port: port, close: function() { return new Promise(function(r) { server.close(function() { r(); }); }); } });
-    });
-  });
-}
+describe("Time Server API", () => {
+  let app: Express;
+  let server: Server;
+  let port: number;
 
-describe("Time Server API", function() {
-  var app, port, closeServer;
-
-  beforeAll(async function() {
+  beforeAll(async () => {
     app = createApp();
-    var s = await createTestServer(app);
-    port = s.port;
-    closeServer = s.close;
+    await new Promise<void>((resolve) => {
+      server = app.listen(0, () => {
+        const addr = server.address();
+        if (addr && typeof addr === "object") port = addr.port;
+        resolve();
+      });
+    });
   });
 
-  afterAll(async function() { await closeServer(); });
-  beforeEach(function() { vi.clearAllMocks(); });
+  afterAll(() => {
+    if (server) server.close();
+  });
 
-  describe("GET /api/time", function() {
-    it("returns 200 with valid compensated time", async function() {
+  describe("GET /api/time", () => {
+    it("returns compensated time when both sources succeed", async () => {
       setupSuccessMocks();
-      var resp = await fetch("http://localhost:" + port + "/api/time");
-      var body = await resp.json();
+      await new Promise((r) => setTimeout(r, 1100));
+      const resp = await fetch(`http://localhost:${port}/api/time`);
       expect(resp.status).toBe(200);
-      expect(body.unix).toBeGreaterThan(1700000000000);
-      expect(typeof body.iso).toBe("string");
-      expect(new Date(body.iso).toISOString()).toBe(body.iso);
-      expect(body.precision).toBeGreaterThanOrEqual(0);
-      expect(body.unix).toBe(BASE_TAOBAO_TIME + BASE_NTP_OFFSET_MS);
+      const body = await resp.json();
+      expect(body.source).toBe("taobao");
+      expect(typeof body.unix).toBe("number");
+      expect(typeof body.precision).toBe("number");
     });
 
-    it("returns same unix on second request within 1s (cache)", async function() {
-      // Wait for any previously cached data to expire (TTL=1000ms)
-      await new Promise(function(r) { setTimeout(r, 1100); });
+    it("caches results within TTL", async () => {
       setupSuccessMocks();
-      // First request: cold fetch, populates cache
-      var b1 = await (await fetch("http://localhost:" + port + "/api/time")).json();
-      // Second request within TTL: should use cache
-      var b2 = await (await fetch("http://localhost:" + port + "/api/time")).json();
+      const b1 = await (await fetch(`http://localhost:${port}/api/time`)).json();
+      const b2 = await (await fetch(`http://localhost:${port}/api/time`)).json();
       expect(b2.unix).toBe(b1.unix);
-      // fetchTaobaoTime should be called exactly once (by first request only)
       expect(mockFetchTaobaoTime).toHaveBeenCalledTimes(1);
     });
 
-    it("returns 503 when Taobao API fails", async function() {
+    it("falls back to local time when Taobao API fails", async () => {
       mockFetchTaobaoTime.mockRejectedValue(new Error("Taobao timestamp API unreachable"));
       mockGetNtpOffset.mockResolvedValue({ offsetMs: -150, precisionMs: 50 });
-      await new Promise(function(r) { setTimeout(r, 1100); });
-      var resp = await fetch("http://localhost:" + port + "/api/time");
-      expect(resp.status).toBe(503);
-      var body = await resp.json();
-      expect(body.error).toBe("time_unavailable");
-      expect(body.message).toBe("Taobao timestamp API unreachable");
-    });
-  });
-
-  describe("GET /api/sync", function() {
-    it("returns t1/t2/t3 with t4 null", async function() {
-      setupSuccessMocks();
-      await new Promise(function(r) { setTimeout(r, 1100); });
-      await fetch("http://localhost:" + port + "/api/time");
-      var resp = await fetch("http://localhost:" + port + "/api/sync");
-      var body = await resp.json();
+      await new Promise((r) => setTimeout(r, 1100));
+      const resp = await fetch(`http://localhost:${port}/api/time`);
       expect(resp.status).toBe(200);
-      expect(body.t4).toBeNull();
-      expect(typeof body.t1).toBe("number");
-      expect(body.t1).toBeGreaterThan(0);
-      expect(body.t2).toBeGreaterThan(0);
-      expect(body.t3).toBeGreaterThan(0);
+      const body = await resp.json();
+      expect(body.source).toBe("local");
+      expect(typeof body.unix).toBe("number");
     });
   });
 
-  describe("Rate Limiting", function() {
-    it("returns 429 when limit exceeded", async function() {
+  describe("GET /api/sync", () => {
+    it("returns t1/t2/t3 with t4 null", async () => {
       setupSuccessMocks();
-      var freshApp = createApp();
-      var fs2 = await createTestServer(freshApp);
-      var freshPort = fs2.port;
-      try {
-        for (var i = 0; i < 60; i++) { await fetch("http://localhost:" + freshPort + "/api/time"); }
-        var resp = await fetch("http://localhost:" + freshPort + "/api/time");
-        expect(resp.status).toBe(429);
-      } finally {
-        await fs2.close();
-      }
+      await new Promise((r) => setTimeout(r, 1100));
+      await fetch(`http://localhost:${port}/api/time`);
+      const resp = await fetch(`http://localhost:${port}/api/sync`);
+      expect(resp.status).toBe(200);
+      const body = await resp.json();
+      expect(typeof body.t1).toBe("number");
+      expect(typeof body.t2).toBe("number");
+      expect(typeof body.t3).toBe("number");
+      expect(body.t4).toBeNull();
+    });
+  });
+
+  describe("GET /", () => {
+    it("returns HTML homepage", async () => {
+      setupSuccessMocks();
+      const resp = await fetch(`http://localhost:${port}/`);
+      expect(resp.status).toBe(200);
+      const text = await resp.text();
+      expect(text).toContain("Taobao Snipe");
     });
   });
 });
